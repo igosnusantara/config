@@ -1,6 +1,6 @@
 # r2-upload.sh
 
-Skrip otomatisasi berbasis `rclone` dan `python3` untuk menyinkronkan direktori repositori paket lokal ke Cloudflare R2 (`r2:repo/`) sekaligus men-generate halaman direktori statis (`index.html`) lengkap dengan navigasi *breadcrumb*, pencarian (*filter* instan), ukuran file, dan stempel waktu **GMT+7 (WIB)**.
+Skrip otomatisasi berbasis `rclone` dan `python3` untuk menyinkronkan direktori repositori paket lokal (`/var/www/html`) ke Cloudflare R2 (`r2:repo/`) sekaligus men-generate halaman direktori statis (`index.html`) lengkap dengan navigasi *breadcrumb*, pencarian (*filter* instan), ukuran file, dan stempel waktu **GMT+7 (WIB)**.
 
 ## Prasyarat
 
