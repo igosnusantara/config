@@ -23,24 +23,51 @@ show_help() {
 Penggunaan: r2-upload.sh [OPSI] [TARGET...]
 
 Opsi:
-  --index-only        Lewati rclone sync file, hanya buat ulang & unggah index.html
-  --single-dir        Hanya buat ulang index.html untuk direktori target tanpa rekursi ke sub-folder
-  --from-r2           Baca struktur file & folder langsung dari bucket R2 (bukan lokal)
-  --root-only         Hanya perbarui index.html di direktori akar (/)
-  -h, --help          Tampilkan pesan bantuan ini
+  --local-dir <path>      Direktori repositori lokal sumber (default: /var/www/html)
+  --bucket <remote:nama>  Target remote dan bucket R2 (default: r2:repo)
+  --index-only            Lewati rclone sync file, hanya buat ulang & unggah index.html
+  --single-dir            Hanya buat ulang index.html untuk direktori target tanpa rekursi ke sub-folder
+  --from-r2               Baca struktur file & folder langsung dari bucket R2 (bukan lokal)
+  --root-only             Hanya perbarui index.html di direktori akar (/)
+  -h, --help              Tampilkan pesan bantuan ini
 
 Contoh:
   r2-upload.sh iso android
   r2-upload.sh 26/epel/repodata
-  r2-upload.sh --index-only 26
   r2-upload.sh --index-only --from-r2 26/bayu 26/elrepo
   r2-upload.sh --index-only --single-dir --from-r2 26
-  r2-upload.sh --index-only --from-r2 --root-only
+  r2-upload.sh --local-dir /srv/repo --bucket r2:staging-repo 26/bayu
 HELP
 }
 
 while [[ $# -gt 0 ]]; do
     case "$1" in
+        --local-dir)
+            if [[ $# -lt 2 ]]; then
+                echo "Error: --local-dir membutuhkan argumen path." >&2
+                exit 1
+            fi
+            LOCAL_DIR="${2%/}"
+            shift 2
+            ;;
+        --local-dir=*)
+            LOCAL_DIR="${1#*=}"
+            LOCAL_DIR="${LOCAL_DIR%/}"
+            shift
+            ;;
+        --bucket)
+            if [[ $# -lt 2 ]]; then
+                echo "Error: --bucket membutuhkan argumen remote:bucket." >&2
+                exit 1
+            fi
+            BASE_R2="${2%/}"
+            shift 2
+            ;;
+        --bucket=*)
+            BASE_R2="${1#*=}"
+            BASE_R2="${BASE_R2%/}"
+            shift
+            ;;
         --index-only)
             INDEX_ONLY=true
             shift
@@ -67,6 +94,11 @@ while [[ $# -gt 0 ]]; do
             ;;
     esac
 done
+
+if [[ -z "$LOCAL_DIR" || -z "$BASE_R2" ]]; then
+    echo "Error: --local-dir dan --bucket tidak boleh kosong." >&2
+    exit 1
+fi
 
 if [[ "$ROOT_ONLY" == "false" && ${#TARGETS[@]} -eq 0 ]]; then
     show_help
@@ -611,7 +643,8 @@ PY_LOCAL
 log_msg "############################################################"
 log_msg "MULAI EKSEKUSI : $(date '+%Y-%m-%d %H:%M:%S WIB')"
 log_msg "MODE           : $([[ "$INDEX_ONLY" == "true" ]] && echo "INDEX-ONLY" || echo "SYNC + INDEX")"
-log_msg "SUMBER INDEX   : $([[ "$FROM_R2" == "true" ]] && echo "R2" || echo "LOKAL ($LOCAL_DIR)")"
+log_msg "SUMBER INDEX   : $([[ "$FROM_R2" == "true" ]] && echo "R2 ($BASE_R2)" || echo "LOKAL ($LOCAL_DIR)")"
+log_msg "BUCKET TARGET  : $BASE_R2"
 log_msg "TARGET         : $([[ "$ROOT_ONLY" == "true" ]] && echo "ROOT (/)" || echo "${TARGETS[*]}")"
 log_msg "############################################################"
 
