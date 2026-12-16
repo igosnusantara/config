@@ -20,6 +20,9 @@ Skrip otomatisasi berbasis `rclone` dan `python3` untuk menyinkronkan direktori 
 ## Contoh Penggunaan
 
 ```bash
+# Menampilkan bantuan atau sintak 
+r2-upload.sh --help
+
 # Sinkronisasi direktori lokal ke R2 + generate index.html
 r2-upload.sh iso android
 
