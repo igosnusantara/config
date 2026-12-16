@@ -17,3 +17,7 @@ Gunakan skrip instalasi untuk melakukan backup konfigurasi lama dan memasang kon
 ```bash
 dnf install curl tmux -y
 curl -L s.id/ignconfig | bash
+
+## Skrip Utilitas (`bin/`)
+
+- **[`bin/r2-upload.sh`](bin/README.md)**: Skrip sinkronisasi repositori paket lokal ke Cloudflare R2 (`r2:repo/`) dan generator halaman direktori statis (`index.html`) dengan waktu GMT+7 (WIB) serta *atomic sync* untuk `repodata/`.
